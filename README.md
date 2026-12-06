@@ -234,9 +234,9 @@ What's left in every meter and when each window resets. Free to call, so call it
 ```ts
 const u = await ls.usage.get()
 console.log(u.plan)
-if (u.search && 'records_5h' in u.search) {
-  const [used, limit] = u.search.records_5h
-  console.log(`${limit - used} search records left; resets at ${u.search.resets_at}`)
+if (u.search && 'records_window' in u.search) {
+  const [used, limit] = u.search.records_window
+  console.log(`${limit - used} records left (${u.window_hours}h window); resets ${u.search.resets_at}`)
 }
 console.log(u.concurrent_searches, u.scrape_units)
 ```
@@ -265,7 +265,7 @@ To read `usage` as you go, iterate pages instead:
 
 ```ts
 for await (const page of ls.people.searchPages({ country: 'US', limit: 100 }, { maxPages: 5 })) {
-  console.log(page.items.length, page.usage.search_records_left_5h)
+  console.log(page.items.length, page.usage.search_records_left_window)
 }
 ```
 
@@ -315,14 +315,14 @@ try {
 ## Limits and usage
 
 - **Records count only when data comes back.** Empty results, misses and errors use no records. Every call counts one request toward its window, hits and misses alike.
-- **Paid plans have rolling five-hour windows** for records and for requests, plus a **weekly** records window, kept separately for search and for enrichment. Scraping uses scrape units.
+- **Paid plans have rolling eight-hour windows** for records and for requests, plus a **weekly** records window, kept separately for search and for enrichment. Scraping uses scrape units. Window fields end in `_window` (for example `search_records_left_window`), and `window_hours` gives the window's length.
 - **Free** has 1,000 enrichment records and 100 search records, one time, with no card needed. Paid plans start at $29/month. See [pricing](https://www.leadsets.ai/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-js&utm_content=limits).
 
 Every response has a `usage` object with what the call counted and what's left, and the SDK parses the rate-limit headers into `res.lastResponse.rateLimit`:
 
 ```ts
 const res = await ls.people.search({ country: 'US' })
-res.usage // { search_records_counted, search_records_left_5h, search_requests_left_5h, search_records_left_week }
+res.usage // { search_records_counted, search_records_left_window, search_requests_left_window, search_records_left_week, window_hours, limits, resets_at }
 res.lastResponse.rateLimit // { recordsRemaining, requestsRemaining, weeklyRemaining, freeRemaining, retryAfter }
 res.lastResponse.requestId // also res.request_id
 res.lastResponse.headers // the raw Headers

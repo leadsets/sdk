@@ -72,7 +72,7 @@ describe('retries', () => {
   })
 
   it('throws the last API error when the retries run out', async () => {
-    const m = mockFetch(errorReply(429, 'window_full', { meter: 'search_records_5h' }, { 'Retry-After': '1' }))
+    const m = mockFetch(errorReply(429, 'window_full', { meter: 'search_records_window' }, { 'Retry-After': '1' }))
     const r = await run(client(m, { maxRetries: 1 }).people.search({}))
     expect(r.error).toBeInstanceOf(RateLimitError)
     expect(m.calls).toHaveLength(2)
