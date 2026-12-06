@@ -90,13 +90,13 @@ describe('error mapping', () => {
       errorReply(
         429,
         'window_full',
-        { meter: 'search_records_window', resets_at: '2026-11-11T17:00:00Z' },
+        { meter: 'search_records_8h', resets_at: '2026-11-11T17:00:00Z' },
         { 'Retry-After': '1200' },
       ),
     )
     expect(e).toBeInstanceOf(RateLimitError)
     expect(e.retryAfter).toBe(1200)
-    expect(e.meter).toBe('search_records_window')
+    expect(e.meter).toBe('search_records_8h')
     expect(e.resetsAt).toBe('2026-11-11T17:00:00Z')
   })
 

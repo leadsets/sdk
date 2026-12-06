@@ -9,15 +9,14 @@ All notable changes to this package are documented here. The format follows
 ### Changed
 
 - **Breaking:** the rolling usage window is now 8 hours (was 5). Plan limits per window and per week are
-  unchanged. Window fields have neutral names, following the API:
-  - `UsageResponse.search` / `.enrich` (`WindowMeters`): `records_5h` → `records_window`,
-    `requests_5h` → `requests_window`; new optional `records_left_window`, `requests_left_window` and
+  unchanged. Window fields are named for the 8-hour window, following the API:
+  - `UsageResponse.search` / `.enrich` (`WindowMeters`): `records_5h` → `records_8h`,
+    `requests_5h` → `requests_8h`; new optional `records_left_8h`, `requests_left_8h` and
     `records_left_week`.
-  - `Usage`: `search_records_left_5h` → `search_records_left_window`, `search_requests_left_5h` →
-    `search_requests_left_window`, and the same for `enrich_*`. `limits` keys are now `search_records_window`,
-    `search_requests_window` (and `enrich_*`); `resets_at` keys are `search_window` / `enrich_window`.
-  - `RateLimitError.meter` for `window_full` is `search_records_window` or `enrich_records_window`.
-- New `window_hours` (8) on `UsageResponse` and on each response's `usage`.
+  - `Usage`: `search_records_left_5h` → `search_records_left_8h`, `search_requests_left_5h` →
+    `search_requests_left_8h`, and the same for `enrich_*`. `limits` keys are now `search_records_8h`,
+    `search_requests_8h` (and `enrich_*`); `resets_at` keys are `search_8h` / `enrich_8h`.
+  - `RateLimitError.meter` for `window_full` is `search_records_8h` or `enrich_records_8h`.
 - The `X-Leadsets-*` rate-limit headers and `lastResponse.rateLimit` are unchanged.
 
 ## [0.5.0] - 2026-11-26
