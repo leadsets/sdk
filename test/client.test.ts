@@ -256,13 +256,12 @@ describe('endpoints', () => {
     const m = mockFetch({
       body: {
         plan: 'pro',
-        window_hours: 8,
         enrich: {
-          records_window: [9150, 15000],
-          requests_window: [30400, 75000],
+          records_8h: [9150, 15000],
+          requests_8h: [30400, 75000],
           records_week: [45800, 75000],
-          records_left_window: 5850,
-          requests_left_window: 44600,
+          records_left_8h: 5850,
+          requests_left_8h: 44600,
           records_left_week: 29200,
           resets_at: '2026-11-11T14:15:00Z',
           week_resets_at: null,
@@ -281,11 +280,10 @@ describe('endpoints', () => {
     expect(m.calls[0]?.headers['content-type']).toBeUndefined()
     expect(res.plan).toBe('pro')
     expect(res.concurrent_searches).toEqual([2, 5])
-    expect(res.window_hours).toBe(8)
-    expect(res.enrich && 'records_window' in res.enrich).toBe(true)
-    if (res.enrich && 'records_window' in res.enrich) {
-      expect(res.enrich.records_window[1]).toBe(15000)
-      expect(res.enrich.records_left_window).toBe(5850)
+    expect(res.enrich && 'records_8h' in res.enrich).toBe(true)
+    if (res.enrich && 'records_8h' in res.enrich) {
+      expect(res.enrich.records_8h[1]).toBe(15000)
+      expect(res.enrich.records_left_8h).toBe(5850)
     }
   })
 
@@ -355,9 +353,8 @@ describe('keywords, priorities and counts', () => {
         next_cursor: null,
         usage: {
           ...usage,
-          window_hours: 8,
-          limits: { search_records_window: 7500 },
-          resets_at: { search_window: '2026-11-19T18:30:00Z' },
+          limits: { search_records_8h: 7500 },
+          resets_at: { search_8h: '2026-11-19T18:30:00Z' },
         },
         request_id: 'req_1',
       },
@@ -379,8 +376,7 @@ describe('keywords, priorities and counts', () => {
     expect(res.company?.email_domain).toBe('northwind.com')
     expect(res.items[0]?.priority).toBe(1)
     expect(res.items[0]?.headline).toBe('Founder at Northwind')
-    expect(res.usage.limits?.search_records_window).toBe(7500)
-    expect(res.usage.resets_at?.search_window).toBe('2026-11-19T18:30:00Z')
-    expect(res.usage.window_hours).toBe(8)
+    expect(res.usage.limits?.search_records_8h).toBe(7500)
+    expect(res.usage.resets_at?.search_8h).toBe('2026-11-19T18:30:00Z')
   })
 })

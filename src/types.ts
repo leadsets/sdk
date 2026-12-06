@@ -39,25 +39,24 @@ export interface Location {
  */
 export interface Usage {
   search_records_counted?: number
-  search_records_left_window?: number
-  search_requests_left_window?: number
+  search_records_left_8h?: number
+  search_requests_left_8h?: number
   search_records_left_week?: number
   free_search_records_left?: number
   enrich_records_counted?: number
-  enrich_records_left_window?: number
-  enrich_requests_left_window?: number
+  enrich_records_left_8h?: number
+  enrich_requests_left_8h?: number
   enrich_records_left_week?: number
   free_enrich_records_left?: number
   free_calls_left?: number
   scrape_units_counted?: number
   scrape_units_left?: number
   /** Paid plans: length of the rolling window behind the `*_window` numbers, in hours (8). */
-  window_hours?: number
   /** True when limits could not be checked for this call. */
   degraded?: boolean
-  /** Paid plans: the limits behind the `*_left_*` numbers, e.g. `search_records_window`, `concurrent_searches`. */
+  /** Paid plans: the limits behind the `*_left_*` numbers, e.g. `search_records_8h`, `concurrent_searches`. */
   limits?: Record<string, number>
-  /** Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. `search_window`, `search_week`. */
+  /** Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. `search_8h`, `search_week`. */
   resets_at?: Record<string, string | null>
   [key: string]: number | boolean | Record<string, number> | Record<string, string | null> | undefined
 }
@@ -446,15 +445,15 @@ export interface AsyncJob extends APIResponse {
 /** `[used, limit]`. */
 export type Meter = [number, number]
 
-/** One kind's rolling window (`window_hours` long) and weekly meters, as `[used, limit]`. */
+/** One kind's rolling 8-hour window (`_8h`) and weekly meters, as `[used, limit]`. */
 export interface WindowMeters {
-  records_window: Meter
-  requests_window: Meter
+  records_8h: Meter
+  requests_8h: Meter
   records_week: Meter
   /** Records left in the rolling window. */
-  records_left_window?: number
+  records_left_8h?: number
   /** Requests left in the rolling window. */
-  requests_left_window?: number
+  requests_left_8h?: number
   /** Records left this week. */
   records_left_week?: number
   /** When the oldest usage leaves the rolling window (ISO 8601). */
@@ -477,7 +476,6 @@ export interface FreeMeters {
 export interface UsageResponse extends APIResponse {
   plan: Plan
   /** Length of the rolling usage window, in hours (8). */
-  window_hours?: number
   /** Free plan: one-time balances. */
   free?: FreeMeters
   /** Paid plans: enrichment windows. */
