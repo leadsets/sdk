@@ -34,37 +34,39 @@ export interface Location {
 
 /**
  * What this call counted and what is left. Which keys appear depends on the endpoint and
- * the plan: paid plans get the five-hour and weekly meters, Free gets the one-time balances,
+ * the plan: paid plans get the eight-hour and weekly meters, Free gets the one-time balances,
  * scrape endpoints get scrape units.
  */
 export interface Usage {
   search_records_counted?: number
-  search_records_left_5h?: number
-  search_requests_left_5h?: number
+  search_records_left_window?: number
+  search_requests_left_window?: number
   search_records_left_week?: number
   free_search_records_left?: number
   enrich_records_counted?: number
-  enrich_records_left_5h?: number
-  enrich_requests_left_5h?: number
+  enrich_records_left_window?: number
+  enrich_requests_left_window?: number
   enrich_records_left_week?: number
   free_enrich_records_left?: number
   free_calls_left?: number
   scrape_units_counted?: number
   scrape_units_left?: number
+  /** Paid plans: length of the rolling window behind the `*_window` numbers, in hours (8). */
+  window_hours?: number
   /** True when limits could not be checked for this call. */
   degraded?: boolean
-  /** Paid plans: the limits behind the `*_left_*` numbers, e.g. `search_records_5h`, `concurrent_searches`. */
+  /** Paid plans: the limits behind the `*_left_*` numbers, e.g. `search_records_window`, `concurrent_searches`. */
   limits?: Record<string, number>
-  /** Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. `search_5h`, `search_week`. */
+  /** Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. `search_window`, `search_week`. */
   resets_at?: Record<string, string | null>
   [key: string]: number | boolean | Record<string, number> | Record<string, string | null> | undefined
 }
 
 /** Rate-limit headers of a response, parsed. `null` when the header was absent. */
 export interface RateLimitInfo {
-  /** `X-Leadsets-Records-Remaining`: records left in this kind's five-hour window. */
+  /** `X-Leadsets-Records-Remaining`: records left in this kind's eight-hour window. */
   recordsRemaining: number | null
-  /** `X-Leadsets-Requests-Remaining`: requests left in this kind's five-hour window. */
+  /** `X-Leadsets-Requests-Remaining`: requests left in this kind's eight-hour window. */
   requestsRemaining: number | null
   /** `X-Leadsets-Weekly-Remaining`: records left in this kind's weekly window. */
   weeklyRemaining: number | null
@@ -444,10 +446,18 @@ export interface AsyncJob extends APIResponse {
 /** `[used, limit]`. */
 export type Meter = [number, number]
 
+/** One kind's rolling window (`window_hours` long) and weekly meters, as `[used, limit]`. */
 export interface WindowMeters {
-  records_5h: Meter
-  requests_5h: Meter
+  records_window: Meter
+  requests_window: Meter
   records_week: Meter
+  /** Records left in the rolling window. */
+  records_left_window?: number
+  /** Requests left in the rolling window. */
+  requests_left_window?: number
+  /** Records left this week. */
+  records_left_week?: number
+  /** When the oldest usage leaves the rolling window (ISO 8601). */
   resets_at: string | null
   week_resets_at: string | null
 }
@@ -466,6 +476,8 @@ export interface FreeMeters {
 
 export interface UsageResponse extends APIResponse {
   plan: Plan
+  /** Length of the rolling usage window, in hours (8). */
+  window_hours?: number
   /** Free plan: one-time balances. */
   free?: FreeMeters
   /** Paid plans: enrichment windows. */

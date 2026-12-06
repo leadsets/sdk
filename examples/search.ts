@@ -21,4 +21,4 @@ for (const p of res.items) {
   console.log('  matched on:', p.match_reasons?.join(', '))
 }
 console.log('usage:', res.usage)
-console.log('records left in this 5-hour window:', res.lastResponse.rateLimit.recordsRemaining)
+console.log('records left in this 8-hour window:', res.lastResponse.rateLimit.recordsRemaining)
