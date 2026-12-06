@@ -48,7 +48,7 @@ export function client(m: ReturnType<typeof mockFetch>, opts: ClientOptions = {}
   return new Leadsets({ apiKey: KEY, fetch: m.fetch, ...opts })
 }
 
-export const usage = { search_records_counted: 1, search_records_left_5h: 499, search_requests_left_5h: 2499 }
+export const usage = { search_records_counted: 1, search_records_left_8h: 499, search_requests_left_8h: 2499 }
 
 export function person(id = '6f1c0000-0000-4000-8000-000000000001') {
   return {

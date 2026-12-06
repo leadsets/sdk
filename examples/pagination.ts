@@ -12,5 +12,5 @@ for await (const person of ls.people.searchAll({ title: ['VP Sales'], country: '
 
 // Or page by page, to read usage as you go.
 for await (const page of ls.companies.searchPages({ industry: 'saas', employees: '50-200' }, { maxPages: 3 })) {
-  console.log(`${page.items.length} companies; records left this window: ${page.usage.search_records_left_5h}`)
+  console.log(`${page.items.length} companies; records left this window: ${page.usage.search_records_left_8h}`)
 }

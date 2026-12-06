@@ -55,7 +55,7 @@ export class APIError extends LeadsetsError {
   readonly type: string | null
   /** The field a 400 refers to. */
   readonly param: string | null
-  /** The meter that ran out, e.g. "search_records_5h". */
+  /** The meter that ran out, e.g. "search_records_8h". */
   readonly meter: string | null
   /** When the meter's window frees up (ISO 8601). */
   readonly resetsAt: string | null
