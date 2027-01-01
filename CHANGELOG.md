@@ -4,6 +4,21 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `UsageResponse.plan_tier`, `scrape_included_left`, `scrape_included`, `scrape_included_period`,
+  `scrape_included_resets_at` and `scrape_purchased_left`. `scrape_units` is the total available
+  (included plus purchased).
+- `Usage` (per call) has the same scrape fields on scrape calls.
+
+### Changed
+
+- Docs: pricing from 2027-01-01. Every plan includes scrape units (Free 50 lifetime; paid plans a monthly
+  allowance), so scraping is no longer described as paid-only.
+- `scrape.jobs` doc comment: 1 scrape unit per role returned.
+
 ## [0.6.0] - 2026-12-06
 
 ### Changed

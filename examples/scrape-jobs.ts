@@ -1,6 +1,6 @@
-// Open roles from a company's careers page, job board and LinkedIn: a hiring signal. Needs a paid plan with scrape units.
+// Open roles from a company's careers page, job board and LinkedIn: a hiring signal. Uses scrape units, included on every plan.
 // Run: LEADSETS_API_KEY=ls_live_… npx tsx examples/scrape-jobs.ts
-import { Leadsets, PermissionDeniedError, ScrapeUnitsExhaustedError } from '@leadsetsai/sdk'
+import { Leadsets, ScrapeUnitsExhaustedError } from '@leadsetsai/sdk'
 
 const ls = new Leadsets()
 
@@ -10,7 +10,11 @@ try {
   for (const job of res.jobs) console.log(`- [${job.source}] ${job.title} (${job.location ?? 'no location'})`)
   console.log('scrape units left:', res.usage.scrape_units_left)
 } catch (err) {
-  if (err instanceof PermissionDeniedError) console.log('Scraping needs a paid plan:', err.upgradeUrl)
-  else if (err instanceof ScrapeUnitsExhaustedError) console.log('No scrape units left. Add a pack in Billing.')
-  else throw err
+  if (err instanceof ScrapeUnitsExhaustedError) {
+    // Paid plans: included units start again at resetsAt, or add a pack in Billing. Free: the 50 units are used up.
+    console.log(
+      'No scrape units left.',
+      err.resetsAt ? `Included units start again at ${err.resetsAt}.` : 'See plans and packs in Billing.',
+    )
+  } else throw err
 }
