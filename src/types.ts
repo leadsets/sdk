@@ -50,7 +50,16 @@ export interface Usage {
   free_enrich_records_left?: number
   free_calls_left?: number
   scrape_units_counted?: number
+  /** Scrape units available now: included left plus purchased left. */
   scrape_units_left?: number
+  /** Included scrape units left (used first). */
+  scrape_included_left?: number
+  /** The plan's included scrape units: Free 50 for life, paid plans per billing month. */
+  scrape_included?: number
+  /** When paid included units start again (ISO 8601). `null` on Free. */
+  scrape_included_resets_at?: string | null
+  /** Scrape units left from purchased packs (paid plans). */
+  scrape_purchased_left?: number
   /** Paid plans: length of the rolling window behind the `*_window` numbers, in hours (8). */
   /** True when limits could not be checked for this call. */
   degraded?: boolean
@@ -58,7 +67,7 @@ export interface Usage {
   limits?: Record<string, number>
   /** Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. `search_8h`, `search_week`. */
   resets_at?: Record<string, string | null>
-  [key: string]: number | boolean | Record<string, number> | Record<string, string | null> | undefined
+  [key: string]: number | boolean | string | null | Record<string, number> | Record<string, string | null> | undefined
 }
 
 /** Rate-limit headers of a response, parsed. `null` when the header was absent. */
@@ -474,7 +483,13 @@ export interface FreeMeters {
 }
 
 export interface UsageResponse extends APIResponse {
+  /** The plan family. */
   plan: Plan
+  /**
+   * The exact plan configuration the limits come from: `free`, `solo_v2`, `pro_v2`, `max_level_1_v2` to
+   * `max_level_4_v2`, or a `legacy_*` tier for plans bought before 2027-01-01.
+   */
+  plan_tier?: string
   /** Length of the rolling usage window, in hours (8). */
   /** Free plan: one-time balances. */
   free?: FreeMeters
@@ -486,6 +501,18 @@ export interface UsageResponse extends APIResponse {
   personal_emails_week?: Meter | Unavailable
   /** `[running, limit]`. `running` is null when it could not be read. */
   concurrent_searches: [number | null, number]
+  /** Every scrape unit available now: `scrape_included_left` plus `scrape_purchased_left`. */
   scrape_units: number
+  /** Always true: every plan includes scrape units. */
   scraping: boolean
+  /** Included scrape units left. Used before purchased units. */
+  scrape_included_left?: number
+  /** The plan's included scrape units: Free 50 for life; Solo 500, Pro 2,500, Max 10,000 to 40,000 a month. */
+  scrape_included?: number
+  /** `lifetime` on Free, `billing_month` on paid plans. */
+  scrape_included_period?: 'lifetime' | 'billing_month'
+  /** When paid included units start again (ISO 8601). `null` on Free or when the billing period isn't known. */
+  scrape_included_resets_at?: string | null
+  /** Scrape units left from purchased packs (paid plans only; packs don't renew). */
+  scrape_purchased_left?: number
 }
